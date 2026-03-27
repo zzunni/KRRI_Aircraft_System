@@ -15,10 +15,6 @@
     <!-- 自安装使用 -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- Google Maps -->
-    <meta-data
-        android:name="com.google.android.geo.API_KEY"
-        android:value="${GMAP_API_KEY}" />
 
     <uses-feature
         android:name="android.hardware.usb.host"
@@ -41,6 +37,12 @@
             android:name="com.dji.sdk.API_KEY"
             android:value="${API_KEY}"/>
 
+        <!-- Google Maps -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${GMAP_API_KEY}" />
+
+
         <!-- Maplibre Token-->
         <meta-data
             android:name="com.dji.mapkit.maplibre.apikey"
@@ -56,9 +58,10 @@
                 android:resource="@xml/file_paths"/>
         </provider>
 
+        <!-- KRRI 시작 화면: 런처 -->
         <activity
-            android:name="dji.sampleV5.aircraft.DJIAircraftMainActivity"
-            android:theme="@style/full_screen_theme"
+            android:name="dji.sampleV5.aircraft.KRRILaunchActivity"
+            android:theme="@style/KRRILaunchTheme"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true">
@@ -68,6 +71,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 개발자 홈 화면: 런처에서 제외, 보존만 -->
+        <activity
+            android:name="dji.sampleV5.aircraft.DJIAircraftMainActivity"
+            android:theme="@style/full_screen_theme"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
 
         <activity android:name=".UsbAttachActivity"
             android:theme="@style/translucent_theme"
@@ -92,6 +103,14 @@
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"/>
+
+        <!-- 웨이포인트 계획/실행 화면 -->
+        <activity
+            android:name="dji.sampleV5.aircraft.WaypointPlanningActivity"
+            android:theme="@style/full_screen_theme"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
 
         <activity android:name="dji.sampleV5.aircraft.AircraftTestingToolsActivity"
             android:theme="@style/full_screen_theme"

@@ -23,11 +23,16 @@
 
 package dji.v5.ux.sample.showcase.defaultlayout;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,8 +47,16 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import dji.sdk.keyvalue.value.common.CameraLensType;
 import dji.sdk.keyvalue.value.common.ComponentIndexType;
+import dji.v5.common.callback.CommonCallbacks;
+import dji.v5.common.error.IDJIError;
 import dji.v5.manager.datacenter.MediaDataCenter;
+import dji.v5.manager.datacenter.livestream.LiveStreamSettings;
+import dji.v5.manager.datacenter.livestream.LiveStreamStatus;
+import dji.v5.manager.datacenter.livestream.LiveStreamStatusListener;
+import dji.v5.manager.datacenter.livestream.LiveStreamType;
+import dji.v5.manager.datacenter.livestream.settings.RtmpSettings;
 import dji.v5.manager.interfaces.ICameraStreamManager;
+import dji.v5.manager.interfaces.ILiveStreamManager;
 import dji.v5.network.DJINetworkManager;
 import dji.v5.network.IDJINetworkStatusListener;
 import dji.v5.utils.common.JsonUtil;
@@ -118,6 +131,65 @@ public class DefaultLayoutActivity extends AppCompatActivity {
     private CameraLensType lastLensType = CameraLensType.UNKNOWN;
 
 
+    // RTMP 제어 패널
+    private View cardRtmpPanel;
+    private Button btnRtmpToggle;
+    private EditText etRtmpUrl;
+    private Button btnRtmpStart;
+    private Button btnRtmpStop;
+    private TextView tvRtmpStatus;
+    private TextView tvRtmpInfo;
+    private ILiveStreamManager liveStreamManager;
+    private boolean isRtmpStreaming = false;
+
+    private final LiveStreamStatusListener rtmpStatusListener = new LiveStreamStatusListener() {
+        @Override
+        public void onLiveStreamStatusUpdate(LiveStreamStatus status) {
+            if (status == null) return;
+            boolean streaming = status.isStreaming();
+            // toString()에 liveVideoFps, liveVideoBitRate, resolution 등 전체 필드 포함 (Kotlin data class)
+            // resolution/fps/bitrate 필드는 private이므로 Java에서 toString()으로만 접근
+            String statusDump = status.toString();
+            LogUtils.d(TAG, "[RTMP] statusUpdate isStreaming=" + streaming + " fullStatus=" + statusDump);
+            // bitrate/fps 0 여부: toString()에 "=0" 패턴이 포함되는지로 간접 판단
+            boolean looksIdle = statusDump.contains("liveVideoFps=0") || statusDump.contains("liveVideoBitRate=0");
+            runOnUiThread(() -> {
+                isRtmpStreaming = streaming;
+                String infoText = statusDump + "\n--- 진단 ---\nisStreaming=" + streaming;
+                if (streaming) {
+                    if (looksIdle) {
+                        tvRtmpStatus.setText("Status: 연결됨 / 영상 미전송 의심 (fps/bitrate=0)");
+                        LogUtils.w(TAG, "[RTMP] isStreaming=true 이지만 fps/bitrate=0 → 영상 프레임 미전송 가능성");
+                    } else {
+                        tvRtmpStatus.setText("Status: Streaming ✓");
+                    }
+                    btnRtmpStart.setEnabled(false);
+                    btnRtmpStop.setEnabled(true);
+                } else {
+                    tvRtmpStatus.setText("Status: Idle (isStreaming=false)");
+                    btnRtmpStart.setEnabled(true);
+                    btnRtmpStop.setEnabled(false);
+                }
+                tvRtmpInfo.setText(infoText);
+            });
+        }
+
+        @Override
+        public void onError(IDJIError error) {
+            String errorCode = error != null ? String.valueOf(error.errorCode()) : "null";
+            String errorDesc = error != null ? error.description()               : "null";
+            // errorCode로 JNI/초기화 실패 여부 구분 가능
+            LogUtils.e(TAG, "[RTMP] onError code=" + errorCode + " desc=" + errorDesc);
+            runOnUiThread(() -> {
+                isRtmpStreaming = false;
+                tvRtmpStatus.setText("Status: Error [" + errorCode + "] " + errorDesc);
+                tvRtmpInfo.setText("onError\ncode=" + errorCode + "\n" + errorDesc);
+                btnRtmpStart.setEnabled(true);
+                btnRtmpStop.setEnabled(false);
+            });
+        }
+    };
+
     private CompositeDisposable compositeDisposable;
     private final DataProcessor<CameraSource> cameraSourceProcessor = DataProcessor.create(new CameraSource(ComponentIndexType.UNKNOWN,
             CameraLensType.UNKNOWN));
@@ -178,10 +250,12 @@ public class DefaultLayoutActivity extends AppCompatActivity {
         secondaryFPVWidget.setSurfaceViewZOrderMediaOverlay(true);
 
 
-        mapWidget.initMapLibreMap(getApplicationContext(), map -> {
+        // Google Maps 사용 (gradle.properties GMAP_API_KEY + Manifest placeholder 이미 주입됨)
+        // initMapLibreMap 대신 initGoogleMap: MapLibre 토큰 미설정으로 인한 흰 박스 해결
+        mapWidget.initGoogleMap(map -> {
             DJIUiSettings uiSetting = map.getUiSettings();
             if (uiSetting != null) {
-                uiSetting.setZoomControlsEnabled(false);//hide zoom widget
+                uiSetting.setZoomControlsEnabled(false);
             }
         });
         mapWidget.onCreate(savedInstanceState);
@@ -190,6 +264,7 @@ public class DefaultLayoutActivity extends AppCompatActivity {
         //实现RTK监测网络，并自动重连机制
         DJINetworkManager.getInstance().addNetworkStatusListener(networkStatusListener);
 
+        initRtmpPanel();
     }
 
     private void isGimableAdjustClicked(BroadcastValues broadcastValues) {
@@ -202,8 +277,24 @@ public class DefaultLayoutActivity extends AppCompatActivity {
         }
     }
 
+    // 웨이포인트 계획 화면 클래스 경로 (sample 모듈 의존 없이 문자열로 참조)
+    private static final String WAYPOINT_ACTIVITY_CLASS = "dji.sampleV5.aircraft.WaypointPlanningActivity";
+
     private void initClickListener() {
         secondaryFPVWidget.setOnClickListener(v -> swapVideoSource());
+
+        Button btnWaypoint = findViewById(R.id.btn_waypoint_planning);
+        if (btnWaypoint != null) {
+            btnWaypoint.setOnClickListener(v -> {
+                try {
+                    Intent intent = new Intent();
+                    intent.setClassName(getPackageName(), WAYPOINT_ACTIVITY_CLASS);
+                    startActivity(intent);
+                } catch (Exception e) {
+                    LogUtils.e(TAG, "WaypointPlanningActivity를 열 수 없습니다: " + e.getMessage());
+                }
+            });
+        }
 
         if (settingWidget != null) {
             settingWidget.setOnClickListener(v -> toggleRightDrawer());
@@ -239,7 +330,9 @@ public class DefaultLayoutActivity extends AppCompatActivity {
         mapWidget.onDestroy();
         MediaDataCenter.getInstance().getCameraStreamManager().removeAvailableCameraUpdatedListener(availableCameraUpdatedListener);
         DJINetworkManager.getInstance().removeNetworkStatusListener(networkStatusListener);
-
+        if (liveStreamManager != null) {
+            liveStreamManager.removeLiveStreamStatusListener(rtmpStatusListener);
+        }
     }
 
     @Override
@@ -430,6 +523,138 @@ public class DefaultLayoutActivity extends AppCompatActivity {
     private void updateInteractionEnabled() {
         fpvInteractionWidget.setInteractionEnabled(!CameraUtil.isFPVTypeView(primaryFpvWidget.getWidgetModel().getCameraIndex()));
     }
+
+    // ──────────────────────────────────────────────
+    // RTMP 제어 패널
+    // ──────────────────────────────────────────────
+
+    private void initRtmpPanel() {
+        cardRtmpPanel = findViewById(R.id.card_rtmp_panel);
+        btnRtmpToggle = findViewById(R.id.btn_rtmp_toggle);
+        etRtmpUrl = findViewById(R.id.et_rtmp_url);
+        btnRtmpStart = findViewById(R.id.btn_rtmp_start);
+        btnRtmpStop = findViewById(R.id.btn_rtmp_stop);
+        tvRtmpStatus = findViewById(R.id.tv_rtmp_status);
+        tvRtmpInfo = findViewById(R.id.tv_rtmp_info);
+
+        // RTMP 토글 버튼: 패널 열기/닫기
+        if (btnRtmpToggle != null) {
+            btnRtmpToggle.setOnClickListener(v -> {
+                if (cardRtmpPanel == null) return;
+                boolean visible = cardRtmpPanel.getVisibility() == View.VISIBLE;
+                cardRtmpPanel.setVisibility(visible ? View.GONE : View.VISIBLE);
+            });
+        }
+
+        // 닫기(✕) 버튼
+        Button btnRtmpClose = findViewById(R.id.btn_rtmp_close);
+        if (btnRtmpClose != null) {
+            btnRtmpClose.setOnClickListener(v -> {
+                if (cardRtmpPanel != null) cardRtmpPanel.setVisibility(View.GONE);
+            });
+        }
+
+        liveStreamManager = MediaDataCenter.getInstance().getLiveStreamManager();
+        liveStreamManager.addLiveStreamStatusListener(rtmpStatusListener);
+
+        btnRtmpStart.setOnClickListener(v -> {
+            String url = etRtmpUrl.getText().toString().trim();
+            if (TextUtils.isEmpty(url)) {
+                tvRtmpStatus.setText("Status: URL을 입력하세요");
+                Toast.makeText(this, "RTMP URL을 입력하세요", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (isRtmpStreaming) {
+                Toast.makeText(this, "이미 송출 중입니다", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // ── 1. 설정 구성 로그 ──
+            String cameraIndexStr = ComponentIndexType.LEFT_OR_MAIN.name();
+            LogUtils.d(TAG, "[RTMP] startStream 준비 url=" + url + " cameraIndex=" + cameraIndexStr);
+
+            // ── 2. setLiveStreamSettings 적용 ──
+            LiveStreamSettings settings = new LiveStreamSettings.Builder()
+                    .setLiveStreamType(LiveStreamType.RTMP)
+                    .setRtmpSettings(new RtmpSettings.Builder().setUrl(url).build())
+                    .build();
+            liveStreamManager.setLiveStreamSettings(settings);
+            LogUtils.d(TAG, "[RTMP] setLiveStreamSettings 완료 type=RTMP url=" + url);
+
+            // ── 3. setCameraIndex 적용 ──
+            liveStreamManager.setCameraIndex(ComponentIndexType.LEFT_OR_MAIN);
+            LogUtils.d(TAG, "[RTMP] setCameraIndex=" + cameraIndexStr);
+
+            tvRtmpStatus.setText("Status: Connecting...");
+            tvRtmpInfo.setText("URL: " + url);
+            btnRtmpStart.setEnabled(false);
+            btnRtmpStop.setEnabled(false);
+
+            // ── 4. startStream 호출 ──
+            liveStreamManager.startStream(new CommonCallbacks.CompletionCallback() {
+                @Override
+                public void onSuccess() {
+                    boolean nowStreaming = liveStreamManager.isStreaming();
+                    LogUtils.d(TAG, "[RTMP] startStream onSuccess, isStreaming()=" + nowStreaming);
+                    runOnUiThread(() ->
+                        tvRtmpInfo.setText("URL: " + url
+                                + "\nstartStream → SUCCESS"
+                                + "\nisStreaming()=" + nowStreaming
+                                + "\n(실제 영상 전송 여부는 StatusListener resolution 값으로 확인)")
+                    );
+                }
+
+                @Override
+                public void onFailure(IDJIError error) {
+                    String code = error != null ? String.valueOf(error.errorCode()) : "null";
+                    String desc = error != null ? error.description()               : "unknown";
+                    LogUtils.e(TAG, "[RTMP] startStream onFailure code=" + code + " desc=" + desc);
+                    runOnUiThread(() -> {
+                        isRtmpStreaming = false;
+                        tvRtmpStatus.setText("Status: Error [" + code + "] " + desc);
+                        tvRtmpInfo.setText("startStream FAILED\ncode=" + code + "\n" + desc);
+                        btnRtmpStart.setEnabled(true);
+                        btnRtmpStop.setEnabled(false);
+                        Toast.makeText(DefaultLayoutActivity.this,
+                                "RTMP 시작 실패: " + desc, Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
+        });
+
+        btnRtmpStop.setOnClickListener(v -> {
+            if (!isRtmpStreaming) {
+                Toast.makeText(this, "송출 중이 아닙니다", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            LogUtils.d(TAG, "[RTMP] stopStream 요청 isStreaming()=" + liveStreamManager.isStreaming());
+            liveStreamManager.stopStream(new CommonCallbacks.CompletionCallback() {
+                @Override
+                public void onSuccess() {
+                    LogUtils.d(TAG, "[RTMP] stopStream onSuccess, isStreaming()=" + liveStreamManager.isStreaming());
+                    runOnUiThread(() -> {
+                        isRtmpStreaming = false;
+                        tvRtmpStatus.setText("Status: Idle");
+                        tvRtmpInfo.setText("--");
+                        btnRtmpStart.setEnabled(true);
+                        btnRtmpStop.setEnabled(false);
+                    });
+                }
+
+                @Override
+                public void onFailure(IDJIError error) {
+                    String desc = error != null ? error.description() : "unknown";
+                    LogUtils.e(TAG, "RTMP stopStream onFailure: " + desc);
+                    runOnUiThread(() ->
+                            Toast.makeText(DefaultLayoutActivity.this,
+                                    "RTMP 정지 실패: " + desc, Toast.LENGTH_LONG).show()
+                    );
+                }
+            });
+        });
+    }
+
+    // ──────────────────────────────────────────────
 
     private static class CameraSource {
         ComponentIndexType devicePosition;

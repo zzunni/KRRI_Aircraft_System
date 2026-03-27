@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  KRRI Aircraft 시작 화면 레이아웃
+  로고 이미지: res/drawable/ic_krri_logo.png 를 추가하면 ImageView에 표시됨
+  현재는 빌드 오류 방지를 위해 @mipmap/ic_main (기존 앱 아이콘) 을 임시 사용
+  TODO: 실제 KRRI 로고 PNG를 res/drawable/ic_krri_logo.png 로 추가한 뒤
+        android:src 를 @drawable/ic_krri_logo 로 교체할 것
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF">
+
+    <!-- 로고 이미지 -->
+    <ImageView
+        android:id="@+id/iv_krri_logo"
+        android:layout_width="200dp"
+        android:layout_height="90dp"
+        android:contentDescription="KRRI 로고"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_krri_logo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/tv_app_name"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintVertical_bias="0.38" />
+
+    <!-- 앱 이름 -->
+    <TextView
+        android:id="@+id/tv_app_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/app_name_aircraft"
+        android:textColor="#1A1A1A"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.03"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/iv_krri_logo"
+        app:layout_constraintBottom_toTopOf="@+id/tv_subtitle" />
+
+    <!-- 보조 문구 -->
+    <TextView
+        android:id="@+id/tv_subtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/krri_subtitle"
+        android:textColor="#666666"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tv_app_name"
+        app:layout_constraintBottom_toTopOf="@+id/tv_launch_status" />
+
+    <!-- SDK 상태 문구 -->
+    <TextView
+        android:id="@+id/tv_launch_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="64dp"
+        android:text="@string/krri_status_init"
+        android:textColor="#999999"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tv_subtitle"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintVertical_bias="0.25" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

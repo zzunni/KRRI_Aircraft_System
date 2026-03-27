@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  WaypointPlanningActivity 컨테이너 레이아웃.
+  WayPointV3Fragment가 이 FrameLayout을 채운다.
+  Fragment 자체에 지도/버튼/상태 표시가 모두 포함되어 있으므로
+  이 레이아웃은 단순 컨테이너 역할만 한다.
+-->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/waypoint_fragment_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black" />

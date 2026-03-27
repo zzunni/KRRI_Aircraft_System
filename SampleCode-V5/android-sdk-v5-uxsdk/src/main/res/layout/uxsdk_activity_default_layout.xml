@@ -52,8 +52,8 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_bias="0.0"
-                app:uxsdk_cameraNameTextSize="14dp"
-                app:uxsdk_cameraSideTextSize="14dp">
+                app:uxsdk_cameraNameTextSize="0sp"
+                app:uxsdk_cameraSideTextSize="0sp">
 
                 <dji.v5.ux.cameracore.widget.fpvinteraction.FPVInteractionWidget
                     android:id="@+id/widget_fpv_interaction"
@@ -77,10 +77,10 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_bias="0.10"
-                app:uxsdk_cameraNameTextSize="8dp"
-                app:uxsdk_cameraSideTextSize="8dp"
+                app:uxsdk_cameraNameTextSize="0sp"
+                app:uxsdk_cameraSideTextSize="0sp"
                 app:uxsdk_interactionEnabled="false"
-                app:uxsdk_sourceCameraNameVisibility="true" />
+                app:uxsdk_sourceCameraNameVisibility="false" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <dji.v5.ux.core.panel.topbar.TopBarPanelWidget
@@ -201,20 +201,20 @@
             app:layout_constraintTop_toBottomOf="@+id/widget_focus_exposure_switch"
             app:layout_constraintVertical_bias="0.05" />
 
+        <!-- TakeOff: TopBar 바로 아래 고정. 취약한 bias+marginTop 조합 제거. -->
         <dji.v5.ux.flight.takeoff.TakeOffWidget
             android:id="@+id/widget_take_off"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginStart="12dp"
-            android:layout_marginTop="125dp"
-            android:layout_marginBottom="5dp"
+            android:layout_marginTop="4dp"
             android:padding="3dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="@string/uxsdk_widget_default_ratio"
             app:layout_constraintHeight_percent="0.1"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.3"
+            app:layout_constraintTop_toBottomOf="@id/panel_top_bar"
+            app:layout_constraintVertical_bias="0"
             tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
         <dji.v5.ux.cameracore.widget.cameracontrols.lenscontrol.LensControlWidget
@@ -240,6 +240,25 @@
             app:layout_constraintHeight_percent="0.1"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/widget_take_off"
+            app:layout_constraintVertical_bias="0"
+            tools:ignore="TouchTargetSizeCheck,SpeakableTextPresentCheck" />
+
+        <!-- 웨이포인트 계획 진입 버튼 (ReturnHome 아래 좌측) -->
+        <Button
+            android:id="@+id/btn_waypoint_planning"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:padding="3dp"
+            android:text="WP"
+            android:textSize="11sp"
+            android:textAllCaps="false"
+            app:layout_constraintDimensionRatio="@string/uxsdk_widget_default_ratio"
+            app:layout_constraintHeight_percent="0.1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/widget_return_to_home"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintVertical_bias="0"
             tools:ignore="TouchTargetSizeCheck,SpeakableTextPresentCheck" />
 
@@ -291,6 +310,139 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintWidth_percent="0.95"
             app:uxsdk_titleBarBackgroundColor="@color/uxsdk_black" />
+
+        <!-- RTMP 토글 버튼 (좌측, WP 버튼 아래 – 평소 노출) -->
+        <Button
+            android:id="@+id/btn_rtmp_toggle"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:padding="3dp"
+            android:text="RTMP"
+            android:textSize="10sp"
+            android:textAllCaps="false"
+            app:layout_constraintDimensionRatio="@string/uxsdk_widget_default_ratio"
+            app:layout_constraintHeight_percent="0.1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/btn_waypoint_planning"
+            tools:ignore="TouchTargetSizeCheck,SpeakableTextPresentCheck" />
+
+        <!-- RTMP 송출 제어 패널 (토글 버튼으로만 열림, 기본 GONE) -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/card_rtmp_panel"
+            android:layout_width="210dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginBottom="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="#EE000000"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <!-- 헤더: 제목 + 닫기 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="RTMP 송출"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_rtmp_close"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:text="✕"
+                        android:textSize="13sp"
+                        android:padding="0dp"
+                        android:background="@null"
+                        android:textColor="#FFFFFF" />
+
+                </LinearLayout>
+
+                <EditText
+                    android:id="@+id/et_rtmp_url"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="rtmp://server/live/key"
+                    android:inputType="textUri"
+                    android:maxLines="1"
+                    android:scrollHorizontally="true"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#88FFFFFF"
+                    android:textSize="11sp"
+                    android:background="@null"
+                    android:paddingBottom="4dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="4dp">
+
+                    <Button
+                        android:id="@+id/btn_rtmp_start"
+                        android:layout_width="0dp"
+                        android:layout_height="32dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:text="Start"
+                        android:textSize="11sp"
+                        android:padding="2dp" />
+
+                    <Button
+                        android:id="@+id/btn_rtmp_stop"
+                        android:layout_width="0dp"
+                        android:layout_height="32dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:text="Stop"
+                        android:textSize="11sp"
+                        android:padding="2dp"
+                        android:enabled="false" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_rtmp_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Status: Idle"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp" />
+
+                <!-- Java 참조 유지용 – UI에서는 숨김 -->
+                <TextView
+                    android:id="@+id/tv_rtmp_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:text="--"
+                    android:textColor="#AAFFFFFF"
+                    android:textSize="10sp"
+                    android:maxLines="2" />
+
+            </LinearLayout>
+
+        </androidx.cardview.widget.CardView>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

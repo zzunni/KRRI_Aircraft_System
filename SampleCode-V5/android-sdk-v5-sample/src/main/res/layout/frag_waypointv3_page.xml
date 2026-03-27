@@ -15,6 +15,7 @@
         app:layout_constraintWidth_percent="0.85">
     </dji.v5.ux.map.MapWidget>
 
+    <!-- 좌측 제어 버튼 패널 (15% 너비) -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/waypoint_button_list"
         android:layout_width="0dp"
@@ -34,6 +35,8 @@
             android:background="@color/white"
             android:orientation="vertical">
 
+            <!-- ── 핵심 비행 제어 버튼 (유지) ── -->
+
             <Button
                 android:id="@+id/btn_mission_upload"
                 style="@style/main_fragment_btn"
@@ -43,13 +46,20 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
             <Button
+                android:id="@+id/btn_wayline_select"
+                style="@style/main_fragment_btn"
+                android:text="@string/btn_mission_wayline_select"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/btn_mission_upload" />
+
+            <Button
                 android:id="@+id/btn_mission_start"
                 style="@style/main_fragment_btn"
                 android:text="@string/btn_mission_start"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/btn_wayline_select" />
-
 
             <Button
                 android:id="@+id/btn_mission_pause"
@@ -67,98 +77,101 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/btn_mission_pause" />
 
-            <Button
-                android:id="@+id/btn_mission_query"
-                style="@style/main_fragment_btn"
-                android:text="@string/btn_mission_query"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btn_mission_resume" />
-
-            <Button
-                android:id="@+id/btn_mission_resume_with_bp"
-                style="@style/main_fragment_btn"
-                android:text="@string/btn_mission_resume_with_bp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/wp_break_progress" />
-
+            <!-- btn_mission_stop: 디버그 항목 제거 후 btn_mission_resume 에 직접 연결 -->
             <Button
                 android:id="@+id/btn_mission_stop"
                 style="@style/main_fragment_btn"
                 android:text="@string/btn_mission_stop"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btn_breakpoint_resume" />
+                app:layout_constraintTop_toBottomOf="@+id/btn_mission_resume" />
+
+            <!-- ── 숨김: 디버그/샘플 전용 항목 (로직 참조 유지, UI 비노출) ── -->
 
             <Button
-                android:id="@+id/btn_wayline_select"
+                android:id="@+id/btn_mission_query"
                 style="@style/main_fragment_btn"
-                android:text="@string/btn_mission_wayline_select"
+                android:visibility="gone"
+                android:text="@string/btn_mission_query"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btn_mission_upload" />
-
-            <dji.v5.ux.accessory.DescSpinnerCell
-                android:id="@+id/heightmode"
-                android:layout_width="100dp"
-                android:background="@color/gray"
-                android:textColor="@color/black"
-                android:layout_height="wrap_content"
-                app:uxsdk_entries="@array/kml_heigh_mode"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btn_mission_stop" />
+                app:layout_constraintTop_toBottomOf="@+id/btn_mission_resume" />
 
             <dji.v5.ux.accessory.DescSpinnerCell
                 android:id="@+id/resumeType"
                 android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:background="@color/gray"
                 android:textColor="@color/black"
-                android:layout_height="wrap_content"
                 app:uxsdk_entries="@array/resume_type"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/btn_mission_query" />
 
             <EditText
-                android:id = "@+id/wp_break_index"
+                android:id="@+id/wp_break_index"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:inputType="number"
-                android:text = "0"
+                android:text="0"
+                android:hint="point index"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/resumeType"
-                android:hint = "point index"/>
+                app:layout_constraintTop_toBottomOf="@+id/resumeType" />
 
             <EditText
-                android:id = "@+id/wp_break_progress"
+                android:id="@+id/wp_break_progress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="number|numberDecimal "
+                android:visibility="gone"
+                android:inputType="number|numberDecimal"
+                android:text="0.0"
+                android:hint="break progress"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                android:text = "0.0"
-                app:layout_constraintTop_toBottomOf="@+id/wp_break_index"
-                android:hint = "break progress"/>
+                app:layout_constraintTop_toBottomOf="@+id/wp_break_index" />
+
+            <Button
+                android:id="@+id/btn_mission_resume_with_bp"
+                style="@style/main_fragment_btn"
+                android:visibility="gone"
+                android:text="@string/btn_mission_resume_with_bp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/wp_break_progress" />
+
             <Button
                 android:id="@+id/btn_breakpoint_resume"
                 style="@style/main_fragment_btn"
+                android:visibility="gone"
                 android:text="@string/btn_mission_breakinfo_resume"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/btn_mission_resume_with_bp" />
 
+            <dji.v5.ux.accessory.DescSpinnerCell
+                android:id="@+id/heightmode"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:background="@color/gray"
+                android:textColor="@color/black"
+                app:uxsdk_entries="@array/kml_heigh_mode"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/btn_mission_stop" />
+
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 
+    <!-- KMZ 파일 가져오기 버튼 (지도 위 상단 툴바) -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/kmz_btn"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@color/white"
-
         app:layout_constraintStart_toEndOf="@+id/waypoint_button_list"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -177,7 +190,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif"
             android:gravity="center"
-            android:text="KMZ Import"
+            android:text="KMZ 가져오기"
             android:textSize="8sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -187,6 +200,7 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- 지도 전환 (이미 gone) -->
     <Spinner
         android:id="@+id/sp_map_switch"
         android:layout_width="100dp"
@@ -202,127 +216,136 @@
         app:layout_constraintStart_toEndOf="@+id/kmz_btn"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Edit KMZ: 원시 XML 편집 – 개발자 전용, 숨김 -->
     <Button
         android:id="@+id/btn_editKmz"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:visibility="gone"
         android:text="Edit KMZ"
         android:layout_marginLeft="3dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toEndOf="@+id/sp_map_switch" />
 
+    <!-- 저장 버튼 (kmz_save: btn_editKmz gone → kmz_btn 기준으로 자동 이동) -->
     <Button
         android:id="@+id/kmz_save"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="save"
+        android:text="저장"
         android:enabled="false"
         android:layout_marginLeft="3dp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintLeft_toRightOf ="@+id/btn_editKmz" />
+        app:layout_constraintLeft_toRightOf="@+id/btn_editKmz" />
 
-
+    <!-- 초기화 버튼 -->
     <Button
         android:id="@+id/waypoints_clear"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="clear"
+        android:text="초기화"
         android:layout_marginLeft="3dp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintLeft_toRightOf ="@+id/kmz_save" />
+        app:layout_constraintLeft_toRightOf="@+id/kmz_save" />
 
+    <!-- 점 추가 토글 버튼 -->
     <ToggleButton
         android:id="@+id/waypoint_add"
         android:layout_marginTop="3dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textOn="CLOSE ADD"
-        android:textOff= "Add Point"
+        android:textOn="추가 종료"
+        android:textOff="점 추가"
         android:background="@drawable/toggle_selector"
         android:layout_marginLeft="3dp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintLeft_toRightOf ="@+id/waypoints_clear" />
+        app:layout_constraintLeft_toRightOf="@+id/waypoints_clear" />
 
+    <!-- Add POI: 샘플 전용, 숨김 -->
     <ToggleButton
         android:id="@+id/waypoint_interest"
         android:layout_marginTop="3dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:visibility="gone"
         android:textOn="CLOSE ADD"
-        android:textOff= "Add POI"
+        android:textOff="Add POI"
         android:background="@drawable/toggle_selector"
         android:layout_marginLeft="10dp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintLeft_toRightOf ="@+id/waypoint_add" />
+        app:layout_constraintLeft_toRightOf="@+id/waypoint_add" />
 
-
-
+    <!-- ── 상태 정보 텍스트 (지도 영역 좌상단) ── -->
 
     <TextView
         android:id="@+id/mission_execute_state_tv"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="60dp"
-        android:text="Mission Execute State info:"
+        android:text="미션 상태: 대기 중"
         android:textSize="13dp"
         app:layout_constraintStart_toEndOf="@+id/waypoint_button_list"
-        app:layout_constraintTop_toTopOf="parent"></TextView>
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/mission_upload_state_tv"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Mission upload info:"
+        android:text="업로드 상태:"
         android:textSize="13dp"
         app:layout_constraintStart_toEndOf="@+id/waypoint_button_list"
-        app:layout_constraintTop_toBottomOf="@+id/mission_execute_state_tv"></TextView>
+        app:layout_constraintTop_toBottomOf="@+id/mission_execute_state_tv" />
 
     <TextView
         android:id="@+id/wayline_execute_state_tv"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Wayline execute info:"
+        android:text="웨이라인 실행 정보:"
         android:textSize="13dp"
         app:layout_constraintStart_toEndOf="@+id/waypoint_button_list"
-        app:layout_constraintTop_toBottomOf="@+id/mission_upload_state_tv"></TextView>
+        app:layout_constraintTop_toBottomOf="@+id/mission_upload_state_tv" />
 
+    <!-- Waypoint Action State: 액션 ID 디버그 전용, 숨김 -->
     <TextView
         android:id="@+id/waypint_action_state_tv"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:visibility="gone"
         android:text="Waypoint Action State:"
         android:textSize="13dp"
         app:layout_constraintStart_toEndOf="@+id/waypoint_button_list"
-        app:layout_constraintTop_toBottomOf="@+id/wayline_execute_state_tv"></TextView>
+        app:layout_constraintTop_toBottomOf="@+id/wayline_execute_state_tv" />
 
+    <!-- 기체 비행 정보 (waypint_action_state_tv gone → wayline_execute_state_tv 에 직접 연결) -->
     <TextView
         android:id="@+id/wayline_aircraft_height"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Aircraft Heght:"
+        android:text="고도: --"
         android:layout_marginTop="30dp"
         android:textSize="13dp"
         app:layout_constraintStart_toEndOf="@+id/waypoint_button_list"
-        app:layout_constraintTop_toBottomOf="@+id/waypint_action_state_tv"></TextView>
+        app:layout_constraintTop_toBottomOf="@+id/wayline_execute_state_tv" />
 
     <TextView
         android:id="@+id/wayline_aircraft_distance"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Aircraft distance:"
+        android:text="이동 거리: --"
         android:textSize="13dp"
         app:layout_constraintStart_toEndOf="@+id/waypoint_button_list"
-        app:layout_constraintTop_toBottomOf="@+id/wayline_aircraft_height"></TextView>
+        app:layout_constraintTop_toBottomOf="@+id/wayline_aircraft_height" />
 
     <TextView
         android:id="@+id/wayline_aircraft_speed"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Aircraft distance:"
+        android:text="속도: --"
         android:textSize="13dp"
         app:layout_constraintStart_toEndOf="@+id/waypoint_button_list"
-        app:layout_constraintTop_toBottomOf="@+id/wayline_aircraft_distance"></TextView>
+        app:layout_constraintTop_toBottomOf="@+id/wayline_aircraft_distance" />
 
+    <!-- 기체 위치로 지도 이동 버튼 -->
     <ImageButton
         android:id="@+id/map_locate"
         android:padding="10dp"
@@ -337,36 +360,38 @@
         app:layout_constraintEnd_toEndOf="@+id/map_widget"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Mission Setting 패널 (이미 gone, 참조 유지) -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/mission_panel_container"
         android:layout_width="@dimen/mission_edit_panel_width"
         android:layout_height="match_parent"
         android:visibility="gone"
         android:background="@color/mission_edit_panel_container_bg"
-        app:layout_constraintEnd_toEndOf="parent"
-        >
+        app:layout_constraintEnd_toEndOf="parent">
 
         <View
             android:id="@+id/split_line"
             android:layout_width="1dp"
             android:layout_height="match_parent"
             android:background="@color/white_alpha_016"
-            app:layout_constraintEnd_toEndOf="@id/mission_panel_container"
-            />
+            app:layout_constraintEnd_toEndOf="@id/mission_panel_container" />
 
-        <include layout="@layout/view_mission_setting_home"
+        <include
             android:id="@+id/mission_setting_home_panel"
+            layout="@layout/view_mission_setting_home"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            />
+            app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Panel 확장 버튼: 숨김 (패널 자체가 gone) -->
     <ToggleButton
         android:id="@+id/panel_expand_btn"
         android:layout_width="@dimen/mission_edit_expand_btn_width"
         android:layout_height="@dimen/mission_edit_expand_btn_height"
+        android:visibility="gone"
         android:background="@drawable/mission_edit_panel_toggle_btn_bg"
         android:textOff=""
         android:textOn=""

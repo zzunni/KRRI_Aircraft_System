@@ -19,7 +19,13 @@ More refer to the release notes." </string>
     <string name="release_note_loading">loading…</string>
 
     <string name="app_name_all">MSDK ALL</string>
-    <string name="app_name_aircraft">MSDK Aircraft</string>
+    <string name="app_name_aircraft">KRRI Aircraft</string>
+    <string name="krri_subtitle">한국철도기술연구원 드론 운용 시스템</string>
+    <string name="krri_waypoint_planning">웨이포인트 계획</string>
+    <string name="krri_status_init">SDK 초기화 중...</string>
+    <string name="krri_status_registered">드론 연결 확인 중...</string>
+    <string name="krri_status_connected">연결 완료. 비행 화면으로 이동합니다.</string>
+    <string name="krri_status_failed">등록 실패: %1$s</string>
     <string name="app_name_handheld">MSDK Handheld</string>
 
     <string name="item_key_value_title">Key/Value</string>
@@ -194,14 +200,14 @@ More refer to the release notes." </string>
     <string name="btn_get_data_from_psdk">Get data From PaySdk</string>
     <string name="tv_send_data_to_psdk_hint">Please enter test data sent to PSDK</string>
 
-    <string name="btn_mission_uploadkmz">uploadKmz</string>
-    <string name="btn_mission_start">Start Mission</string>
-    <string name="btn_mission_pause">Pause Misson</string>
-    <string name="btn_mission_resume">Resume Mission</string>
+    <string name="btn_mission_uploadkmz">업로드</string>
+    <string name="btn_mission_start">시작</string>
+    <string name="btn_mission_pause">일시정지</string>
+    <string name="btn_mission_resume">재개</string>
     <string name="btn_mission_query">Query BreakPoint</string>
     <string name="btn_mission_resume_with_bp">Resume Mission(BPInfo)</string>
-    <string name="btn_mission_stop">Stop Mission</string>
-    <string name="btn_mission_wayline_select">Select Wayline ID</string>
+    <string name="btn_mission_stop">중지</string>
+    <string name="btn_mission_wayline_select">웨이라인 선택</string>
     <string name="btn_mission_breakinfo_resume">Start From BreakPoint</string>
     <string name="btn_get_payload_product_name">Get Payload Product Name </string>
 

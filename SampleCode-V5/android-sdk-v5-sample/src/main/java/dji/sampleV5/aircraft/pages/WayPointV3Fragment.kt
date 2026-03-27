@@ -350,7 +350,7 @@ class WayPointV3Fragment : DJIFragment() {
             .getValue(KeyTools.createKey(FlightControllerKey.KeyAircraftLocation), LocationCoordinate2D(0.0, 0.0))
         val isEnable = SimulatorManager.getInstance().isSimulatorEnabled
         if (!GpsUtils.isLocationValid(location) && !isEnable) {
-            ToastUtils.showToast("please open simulator")
+            ToastUtils.showToast("GPS 신호 없음 - 실외 환경에서 기체 GPS 수신 확인 후 사용하세요")
         }
     }
 
@@ -720,9 +720,9 @@ class WayPointV3Fragment : DJIFragment() {
 
         wayPointV3VM.flightControlState.observe(viewLifecycleOwner) {
             it?.let {
-                binding?.waylineAircraftHeight?.text = String.format("Aircraft Height: %.2f", it.height)
-                binding?.waylineAircraftDistance?.text = String.format("Aircraft Distance: %.2f", it.distance)
-                binding?.waylineAircraftSpeed?.text = String.format("Aircraft Speed: %.2f", it.speed)
+                binding?.waylineAircraftHeight?.text = String.format("고도: %.2f m", it.height)
+                binding?.waylineAircraftDistance?.text = String.format("이동 거리: %.2f m", it.distance)
+                binding?.waylineAircraftSpeed?.text = String.format("속도: %.2f m/s", it.speed)
             }
         }
     }

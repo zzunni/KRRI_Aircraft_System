@@ -94,3 +94,15 @@ android-sdk-v5-ivt/tools/results/
 
 .idea/
 .userinfo
+
+# ── API Key / 서명 정보 (절대 커밋 금지) ──────────────────
+# gradle.properties에 AIRCRAFT_API_KEY, GMAP_API_KEY, 키스토어 비밀번호 포함
+SampleCode-V5/android-sdk-v5-as/gradle.properties
+
+# Claude Code 세션 데이터
+.claude/
+**/.claude/
+
+# 키스토어 파일 (서명용)
+*.jks
+*.keystore
